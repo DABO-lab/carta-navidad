@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta de Navidad Cartagenera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Noche de diciembre: fondo pino profundo con nieve, la carta es papel claro a la derecha; formulario a la izquierda, vista previa viva a la derecha */
+:root{
+  --pine:#0a3140;
+  --pine-2:#0f4a5a;
+  --paper:#fbf6ea;
+  --ink:#2b2320;
+  --berry:#c0263b;
+  --gold:#ffc43d;
+  --mist:#a6dadb;
+  --line:rgba(255,255,255,.14);
+  --f-display:"Caveat","Segoe Print","Comic Sans MS",cursive;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{background:#0a3140}
+body{background:linear-gradient(180deg,#082433 0%,#0c4152 55%,#157082 100%) fixed;color:#eef4f1;font-family:var(--f-body);font-size:16px;line-height:1.5;min-height:100%;}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:28px 20px 60px;display:grid;gap:28px}
+header h1{font-family:var(--f-display);font-weight:700;font-size:clamp(2.6rem,6vw,3.8rem);line-height:1;margin:0;color:var(--paper);text-wrap:balance}
+header h1 span{color:var(--gold)}
+header p{margin:.5rem 0 0;color:var(--mist);max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+
+/* Formulario */
+form{display:grid;gap:22px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:18px;margin:0;background:rgba(255,255,255,.03);display:grid;gap:12px}
+legend{padding:0 8px;font-weight:800;color:var(--gold);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+label{font-weight:600;font-size:.95rem;display:grid;gap:6px}
+.hint{font-weight:400;color:var(--mist);font-size:.85rem}
+input[type=text],input[type=email],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:2px solid transparent;border-radius:10px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.9rem;font-weight:600;border:1px solid var(--line);background:var(--pine-2);color:#eef4f1;border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--pine);border-color:var(--gold)}
+
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1}
+.btn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn-ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.btn-main{background:var(--berry);color:#fff;font-size:1.05rem;padding:14px 20px;box-shadow:0 6px 0 #7e1626}
+.btn-main:active{transform:translateY(3px);box-shadow:0 3px 0 #7e1626}
+.btn-main[disabled]{opacity:.6;cursor:wait}
+
+.wishes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wish{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--pine-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.wish .star{font:inherit;background:none;border:0;cursor:pointer;font-size:1.2rem;line-height:1;color:var(--mist);padding:4px}
+.wish.top{border-color:var(--gold)}
+.wish.top .star{color:var(--gold)}
+.wish .name{font-weight:600}
+.wish .tag{display:block;font-size:.78rem;color:var(--mist);font-weight:400}
+.wish.top .tag{color:var(--gold)}
+.wish .del{font:inherit;background:none;border:0;color:var(--mist);cursor:pointer;font-size:1.1rem;padding:4px 8px}
+.wish .del:hover{color:#fff}
+.empty{color:var(--mist);font-size:.9rem;margin:0}
+
+.check{display:flex;gap:10px;align-items:center;font-weight:600}
+.check input{width:20px;height:20px;accent-color:var(--berry)}
+
+.err{color:#ffb4bf;font-size:.9rem;min-height:1.2em;margin:0}
+
+/* Carta */
+.letter-col{position:sticky;top:20px}
+@media (max-width:860px){.letter-col{position:static}}
+.letter{background:var(--paper);color:var(--ink);border-radius:6px;padding:34px 30px 30px;box-shadow:0 18px 40px rgba(0,0,0,.35);position:relative;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(43,35,32,.09) 31px,rgba(43,35,32,.09) 32px);
+  background-position:0 76px;}
+.letter::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;border-radius:6px 6px 0 0;
+  background:repeating-linear-gradient(45deg,var(--berry) 0 14px,var(--paper) 14px 22px,#2f6b4f 22px 36px,var(--paper) 36px 44px)}
+.stamp{position:absolute;top:22px;right:22px;width:62px;height:74px;border:2px dashed var(--berry);border-radius:4px;display:grid;place-items:center;font-family:var(--f-display);color:var(--berry);font-size:.8rem;line-height:1;text-align:center;transform:rotate(4deg)}
+.letter .hand{font-family:var(--f-display);font-size:1.55rem;line-height:32px}
+.letter p{margin:0}
+.letter .date{font-size:1.25rem;color:#6b5d55}
+.letter .greet{margin-top:16px}
+.letter ul{margin:0;padding-left:1.2em}
+.letter .muted{color:#9a8b82}
+.letter .sign{margin-top:16px;text-align:right}
+.letter-note{color:var(--mist);font-size:.85rem;margin:12px 90px 0 4px}
+
+/* Diálogo de envío */
+.overlay{position:fixed;inset:0;background:rgba(5,15,12,.72);display:none;place-items:center;z-index:5;padding:16px}
+.overlay.open{display:grid}
+.dialog{background:var(--paper);color:var(--ink);max-width:460px;width:100%;border-radius:14px;padding:26px;display:grid;gap:12px}
+.dialog h2{font-family:var(--f-display);font-size:2.2rem;margin:0;line-height:1;color:var(--berry)}
+.dialog p{margin:0}
+.dialog .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.dialog .btn-ghost{color:var(--berry);border-color:var(--berry)}
+.dialog code{background:#efe6d2;padding:2px 6px;border-radius:4px;word-break:break-all}
+
+
+/* Ilustraciones */
+header{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.santa{width:120px;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));animation:bob 3.5s ease-in-out infinite}
+@media (max-width:520px){header{grid-template-columns:1fr;justify-items:start}.santa{width:92px}}
+.sky{position:relative;height:110px;overflow:hidden;margin:-6px -20px 0}
+.sleigh{position:absolute;top:6px;width:min(520px,95%);height:auto;animation:fly 16s linear infinite}
+.leg{animation:gallop .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}
+.reno{position:absolute;width:80px;right:-8px;bottom:-40px;transform:rotate(8deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.letter-col{padding-left:0}
+.gifts{display:block;width:100%;height:auto;max-height:110px;margin-top:6px}
+.lights{display:flex;justify-content:space-between;margin:0 6px -6px;height:22px}
+.lights i{width:10px;height:16px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;display:block;animation:blink 1.6s ease-in-out infinite}
+.lights i:nth-child(4n+1){background:#c0263b}.lights i:nth-child(4n+2){background:#e3b04b;animation-delay:.4s}.lights i:nth-child(4n+3){background:#3b82c4;animation-delay:.8s}.lights i:nth-child(4n){background:#4fae7b;animation-delay:1.2s}
+@keyframes fly{from{transform:translate(-110%,8px)}50%{transform:translate(40%,-4px)}to{transform:translate(220%,8px)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+@keyframes gallop{to{transform:rotate(14deg)}}
+@keyframes blink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.sleigh,.santa,.leg,.lights i{animation:none}.sleigh{transform:translateX(10%)}}
+
+/* Interacción */
+.santa{cursor:pointer}
+.reno{cursor:pointer}
+.reno.jump{animation:jump .6s ease}
+@keyframes jump{30%{transform:translateY(-26px) rotate(-6deg)}60%{transform:translateY(0) rotate(8deg)}}
+.toast{position:fixed;right:16px;bottom:16px;z-index:4;display:flex;align-items:flex-end;gap:8px;max-width:min(340px,calc(100% - 32px));
+  transform:translateY(140%);opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s}
+.toast.show{transform:none;opacity:1}
+.toast svg{width:58px;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.toast p{margin:0;background:var(--paper);color:var(--ink);border-radius:16px 16px 4px 16px;padding:10px 14px;font-weight:600;font-size:.95rem;box-shadow:0 8px 20px rgba(0,0,0,.35);order:-1}
+.meter{display:grid;gap:6px}
+.meter-top{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.9rem}
+.meter-top b{color:var(--gold)}
+.meter-bar{height:14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);overflow:hidden}
+.meter-bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .5s ease;
+  background:repeating-linear-gradient(-45deg,var(--berry) 0 10px,#fff 10px 18px)}
+.wish .tag.lujo{color:#ffd88a}
+.confeti{position:fixed;top:-20px;z-index:6;pointer-events:none;width:10px;height:14px;border-radius:2px;animation:caer linear forwards}
+@keyframes caer{to{transform:translateY(110vh) rotate(720deg)}}
+.sleigh.rush{animation:rush 2.2s ease-in forwards}
+@keyframes rush{from{transform:translate(-110%,30px)}to{transform:translate(260%,-40px)}}
+.dialog .santa-mini{width:64px;justify-self:start}
+@media (prefers-reduced-motion:reduce){#snow{display:none}.toast{transition:none}.confeti{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <svg class="santa" id="santa" role="button" tabindex="0" aria-label="Toca a Papá Noel" viewBox="0 0 200 220" aria-hidden="true">
+  <!-- gorro -->
+  <path d="M40 92 C48 40 96 14 140 22 C168 28 182 50 186 78 L170 84 C164 62 150 50 134 52 C110 56 92 74 84 96 Z" fill="#c0263b"/>
+  <circle cx="178" cy="92" r="16" fill="#fff"/>
+  <!-- barba -->
+  <path d="M38 118 C30 160 60 206 100 208 C140 206 170 160 162 118 Z" fill="#fff"/>
+  <circle cx="48" cy="150" r="18" fill="#fff"/><circle cx="152" cy="150" r="18" fill="#fff"/>
+  <circle cx="70" cy="186" r="20" fill="#fff"/><circle cx="130" cy="186" r="20" fill="#fff"/><circle cx="100" cy="200" r="16" fill="#fff"/>
+  <!-- cara -->
+  <ellipse cx="100" cy="122" rx="48" ry="40" fill="#f6c9a7"/>
+  <circle cx="72" cy="134" r="10" fill="#f19aa0" opacity=".7"/><circle cx="128" cy="134" r="10" fill="#f19aa0" opacity=".7"/>
+  <path d="M78 116 q8 -8 16 0" stroke="#2b2320" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M106 116 q8 -8 16 0" stroke="#2b2320" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M60 104 q14 -10 28 -2" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M112 102 q14 -8 28 2" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="100" cy="134" r="9" fill="#e88f86"/>
+  <g fill="#111"><rect x="68" y="108" width="28" height="15" rx="7"/><rect x="104" y="108" width="28" height="15" rx="7"/><rect x="95" y="112" width="10" height="3"/></g>
+  <!-- bigote -->
+  <path d="M100 146 C88 136 66 140 60 154 C74 152 88 156 100 152 C112 156 126 152 140 154 C134 140 112 136 100 146 Z" fill="#fff"/>
+  <path d="M90 166 q10 8 20 0" stroke="#c0263b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- borde del gorro -->
+  <rect x="40" y="82" width="122" height="24" rx="12" fill="#fff"/>
+</svg>
+    <div>
+    <h1>Mi carta de <span>Navidad</span> cartagenera</h1>
+    <p>Papá Noel cambió el trineo por una chiva y se vino a Cartagena de Indias. Cuéntanos qué te gustaría recibir esta Navidad y por qué. Puedes pedir varias cosas y marcar con la estrella la que más quieres. Cuando la envíes, la carta nos llega por correo y la revisamos con cariño.</p>
+    </div>
+  </header>
+  <div class="sky" aria-hidden="true">
+<svg class="sleigh" viewBox="0 0 520 120">
+  <g stroke="#ffc43d" stroke-width="2" opacity=".6"><path d="M20 70 L90 70 M40 84 L100 84 M10 98 L80 98"/></g>
+  <rect x="110" y="44" width="300" height="48" rx="7" fill="#f5b800"/>
+  <rect x="110" y="78" width="300" height="14" fill="#d6336c"/>
+  <rect x="110" y="72" width="300" height="6" fill="#2e8bd8"/>
+  <rect x="122" y="34" width="240" height="5" fill="#5a3a22"/>
+  <rect x="140" y="20" width="40" height="14" fill="#c0263b"/><rect x="157" y="20" width="6" height="14" fill="#ffc43d"/>
+  <rect x="192" y="24" width="34" height="10" fill="#2e8bd8"/><rect x="206" y="24" width="6" height="10" fill="#fbf6ea"/>
+  <rect x="238" y="16" width="46" height="18" fill="#2f6b4f"/><rect x="258" y="16" width="6" height="18" fill="#ffc43d"/>
+  <rect x="296" y="24" width="30" height="10" fill="#e3b04b"/><rect x="308" y="24" width="6" height="10" fill="#c0263b"/>
+  <rect x="124" y="58" width="28" height="14" rx="2" fill="#bfe8f2"/><rect x="166" y="58" width="28" height="14" rx="2" fill="#bfe8f2"/><rect x="208" y="58" width="28" height="14" rx="2" fill="#bfe8f2"/><rect x="250" y="58" width="28" height="14" rx="2" fill="#bfe8f2"/><rect x="292" y="58" width="28" height="14" rx="2" fill="#bfe8f2"/><rect x="334" y="58" width="28" height="14" rx="2" fill="#bfe8f2"/>
+  <rect x="376" y="54" width="30" height="22" rx="3" fill="#bfe8f2"/>
+  <rect x="404" y="62" width="44" height="30" rx="6" fill="#f5b800"/><rect x="404" y="80" width="44" height="12" fill="#d6336c"/>
+  <circle cx="440" cy="72" r="5" fill="#fff6c8"/>
+  <circle cx="392" cy="62" r="9" fill="#f6c9a7"/>
+  <path d="M383 64 q9 14 18 0 q-2 12 -9 13 q-7 -1 -9 -13z" fill="#fff"/>
+  <path d="M383 58 L396 42 L402 56 Z" fill="#c0263b"/><circle cx="396" cy="42" r="4" fill="#fff"/><rect x="382" y="55" width="20" height="5" rx="2.5" fill="#fff"/>
+  <rect x="384" y="60" width="9" height="5" rx="2" fill="#111"/><rect x="394" y="60" width="9" height="5" rx="2" fill="#111"/>
+  <circle cx="118" cy="48" r="3" fill="#c0263b"/><circle cx="138" cy="48" r="3" fill="#ffc43d"/><circle cx="158" cy="48" r="3" fill="#2e8bd8"/><circle cx="178" cy="48" r="3" fill="#4fae7b"/><circle cx="198" cy="48" r="3" fill="#c0263b"/><circle cx="218" cy="48" r="3" fill="#ffc43d"/><circle cx="238" cy="48" r="3" fill="#2e8bd8"/><circle cx="258" cy="48" r="3" fill="#4fae7b"/><circle cx="278" cy="48" r="3" fill="#c0263b"/><circle cx="298" cy="48" r="3" fill="#ffc43d"/><circle cx="318" cy="48" r="3" fill="#2e8bd8"/><circle cx="338" cy="48" r="3" fill="#4fae7b"/><circle cx="358" cy="48" r="3" fill="#c0263b"/><circle cx="378" cy="48" r="3" fill="#ffc43d"/><circle cx="398" cy="48" r="3" fill="#2e8bd8"/>
+  <text x="214" y="90" font-family="Nunito,sans-serif" font-weight="800" font-size="9" fill="#0a3140" letter-spacing="1.5">CARTAGENA · NAVIDAD</text>
+  <circle cx="160" cy="96" r="15" fill="#2b2320"/><circle cx="160" cy="96" r="6" fill="#ccc"/>
+  <circle cx="380" cy="96" r="15" fill="#2b2320"/><circle cx="380" cy="96" r="6" fill="#ccc"/>
+</svg></div>
+
+  <svg aria-hidden="true" viewBox="0 0 600 60" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%;height:auto;max-height:64px;border-radius:8px 8px 0 0;margin-bottom:-14px"><rect x="0" y="26" width="48" height="34" fill="#f2a33a"/><rect x="0" y="26" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="8" y="36" width="10" height="12" fill="#0a3140"/><rect x="30" y="36" width="10" height="12" fill="#0a3140"/><rect x="4" y="50" width="40" height="3" fill="#5a3a22"/><rect x="50" y="9" width="48" height="51" fill="#e4572e"/><rect x="50" y="9" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="58" y="19" width="10" height="12" fill="#0a3140"/><rect x="80" y="19" width="10" height="12" fill="#0a3140"/><rect x="54" y="33" width="40" height="3" fill="#5a3a22"/><rect x="100" y="10" width="48" height="50" fill="#2e9cca"/><rect x="100" y="10" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="108" y="20" width="10" height="12" fill="#0a3140"/><rect x="130" y="20" width="10" height="12" fill="#0a3140"/><rect x="104" y="34" width="40" height="3" fill="#5a3a22"/><rect x="150" y="11" width="48" height="49" fill="#f2d04a"/><rect x="150" y="11" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="158" y="21" width="10" height="12" fill="#0a3140"/><rect x="180" y="21" width="10" height="12" fill="#0a3140"/><rect x="154" y="35" width="40" height="3" fill="#5a3a22"/><rect x="200" y="12" width="48" height="48" fill="#d6336c"/><rect x="200" y="12" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="208" y="22" width="10" height="12" fill="#0a3140"/><rect x="230" y="22" width="10" height="12" fill="#0a3140"/><rect x="204" y="36" width="40" height="3" fill="#5a3a22"/><rect x="250" y="13" width="48" height="47" fill="#5cb85c"/><rect x="250" y="13" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="258" y="23" width="10" height="12" fill="#0a3140"/><rect x="280" y="23" width="10" height="12" fill="#0a3140"/><rect x="254" y="37" width="40" height="3" fill="#5a3a22"/><rect x="300" y="14" width="48" height="46" fill="#ff8c61"/><rect x="300" y="14" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="308" y="24" width="10" height="12" fill="#0a3140"/><rect x="330" y="24" width="10" height="12" fill="#0a3140"/><rect x="304" y="38" width="40" height="3" fill="#5a3a22"/><rect x="350" y="15" width="48" height="45" fill="#8e6bd1"/><rect x="350" y="15" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="358" y="25" width="10" height="12" fill="#0a3140"/><rect x="380" y="25" width="10" height="12" fill="#0a3140"/><rect x="354" y="39" width="40" height="3" fill="#5a3a22"/><rect x="400" y="16" width="48" height="44" fill="#f2a33a"/><rect x="400" y="16" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="408" y="26" width="10" height="12" fill="#0a3140"/><rect x="430" y="26" width="10" height="12" fill="#0a3140"/><rect x="404" y="40" width="40" height="3" fill="#5a3a22"/><rect x="450" y="17" width="48" height="43" fill="#e4572e"/><rect x="450" y="17" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="458" y="27" width="10" height="12" fill="#0a3140"/><rect x="480" y="27" width="10" height="12" fill="#0a3140"/><rect x="454" y="41" width="40" height="3" fill="#5a3a22"/><rect x="500" y="18" width="48" height="42" fill="#2e9cca"/><rect x="500" y="18" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="508" y="28" width="10" height="12" fill="#0a3140"/><rect x="530" y="28" width="10" height="12" fill="#0a3140"/><rect x="504" y="42" width="40" height="3" fill="#5a3a22"/><rect x="550" y="19" width="48" height="41" fill="#f2d04a"/><rect x="550" y="19" width="48" height="4" fill="#fff6e3" opacity=".6"/><rect x="558" y="29" width="10" height="12" fill="#0a3140"/><rect x="580" y="29" width="10" height="12" fill="#0a3140"/><rect x="554" y="43" width="40" height="3" fill="#5a3a22"/></svg>
+  <div class="grid">
+    <form id="f" novalidate>
+      <fieldset>
+        <legend>1 · ¿Quién escribe?</legend>
+        <label for="nombre">Tu nombre
+          <input id="nombre" type="text" autocomplete="name" placeholder="Ej.: Sofía Restrepo" required>
+        </label>
+        <label for="correo"><span>Correo para responderte <span class="hint">(opcional)</span></span>
+          <input id="correo" type="email" autocomplete="email" placeholder="nombre@correo.com">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>2 · ¿Qué te gustaría?</legend>
+        <span class="hint">Toca una idea para agregarla, o escribe la tuya.</span>
+        <div class="chips" id="chips"></div>
+        <div class="addrow">
+          <input id="nuevo" type="text" placeholder="Escribe un regalo, ej.: bicicleta roja" aria-label="Escribe un regalo">
+          <button type="button" class="btn btn-ghost" id="agregar">Agregar</button>
+        </div>
+        <ul class="wishes" id="wishes"></ul>
+        <p class="empty" id="empty">Todavía no has agregado regalos.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>3 · ¿Por qué lo quieres?</legend>
+        <label for="porque">Cuéntanos tus razones
+          <textarea id="porque" placeholder="Ej.: Quiero la bicicleta para ir al parque con mi hermano los domingos…"></textarea>
+        </label>
+        <label class="check" for="bien"><input id="bien" type="checkbox"> Este año me porté muy bien</label>
+        <label for="mensaje"><span>¿Algo más que quieras decirnos? <span class="hint">(opcional)</span></span>
+          <textarea id="mensaje" style="min-height:70px" placeholder="Un saludo, un deseo para tu familia…"></textarea>
+        </label>
+      </fieldset>
+
+      <div class="meter" aria-live="polite">
+        <div class="meter-top"><span>Espíritu navideño</span><b id="meterTxt">Modo Grinch</b></div>
+        <div class="meter-bar"><i id="meterBar"></i></div>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn btn-main" id="enviar" type="submit">Enviar mi carta ✉</button>
+    </form>
+
+    <div class="letter-col">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div style="position:relative">
+      <article class="letter" aria-live="polite" id="carta">
+        <div class="stamp" aria-hidden="true">Correo<br>de<br>Cartagena</div>
+        <div class="hand" id="cartaBody"></div>
+      </article>
+      <svg class="reno" id="reno" viewBox="0 0 140 150" aria-hidden="true">
+  <ellipse cx="70" cy="146" rx="44" ry="7" fill="#e9d29a"/>
+  <path d="M70 146 C64 110 80 80 72 44" stroke="#8a5a33" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <g stroke="#2f9e5b" stroke-width="7" fill="none" stroke-linecap="round"><path d="M72 44 C50 28 28 38 14 58"/><path d="M72 44 C60 18 40 12 20 20"/><path d="M72 44 C90 22 112 22 128 36"/><path d="M72 44 C94 36 118 48 126 70"/><path d="M72 44 C72 24 78 10 94 2"/></g>
+  <circle cx="65" cy="52" r="6" fill="#5a3a22"/><circle cx="78" cy="54" r="6" fill="#5a3a22"/>
+</svg>
+      </div>
+      <p class="letter-note">Así se verá tu carta. Se actualiza mientras escribes.</p>
+    </div>
+  </div>
+</div>
+
+<svg class="gifts" style="max-width:1120px;margin:0 auto;padding:0 20px" viewBox="0 0 600 90" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <path d="M92 86 C88 60 98 40 92 24" stroke="#8a5a33" stroke-width="7" fill="none" stroke-linecap="round"/><g stroke="#2f9e5b" stroke-width="5" fill="none" stroke-linecap="round"><path d="M92 24 C76 14 62 20 54 34"/><path d="M92 24 C84 6 70 4 60 8"/><path d="M92 24 C104 8 118 10 128 20"/><path d="M92 24 C108 22 122 32 126 46"/></g>
+  <circle cx="88" cy="30" r="4" fill="#5a3a22"/><circle cx="97" cy="31" r="4" fill="#5a3a22"/>
+  <g><rect x="160" y="46" width="56" height="40" fill="#c0263b"/><rect x="183" y="46" width="10" height="40" fill="#e3b04b"/><rect x="156" y="40" width="64" height="10" fill="#a31f32"/><path d="M188 40 c-14 -18 -28 -4 0 0 c28 -4 14 -18 0 0" stroke="#e3b04b" stroke-width="5" fill="none"/></g>
+  <g><rect x="232" y="58" width="40" height="28" fill="#3b82c4"/><rect x="248" y="58" width="8" height="28" fill="#fbf6ea"/><rect x="229" y="53" width="46" height="8" fill="#2f6fae"/></g>
+  <g><rect x="380" y="52" width="48" height="34" fill="#e3b04b"/><rect x="400" y="52" width="8" height="34" fill="#c0263b"/><rect x="376" y="46" width="56" height="9" fill="#cf9a36"/><path d="M404 46 c-12 -14 -24 -2 0 0 c24 -2 12 -14 0 0" stroke="#c0263b" stroke-width="4" fill="none"/></g>
+  <g><rect x="440" y="64" width="34" height="22" fill="#fbf6ea"/><rect x="453" y="64" width="8" height="22" fill="#2f6b4f"/></g>
+  <path d="M524 86 C520 64 530 48 524 34" stroke="#8a5a33" stroke-width="7" fill="none" stroke-linecap="round"/><g stroke="#2f9e5b" stroke-width="5" fill="none" stroke-linecap="round"><path d="M524 34 C508 24 494 30 486 44"/><path d="M524 34 C516 16 502 14 492 18"/><path d="M524 34 C536 18 550 20 560 30"/><path d="M524 34 C540 32 554 42 558 56"/></g><circle cx="520" cy="40" r="4" fill="#5a3a22"/><circle cx="529" cy="41" r="4" fill="#5a3a22"/>
+</svg>
+<div class="toast" id="toast" role="status" aria-live="polite"><p id="toastTxt"></p></div>
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="dialog">
+    <h2 id="ovT">¡Carta lista!</h2>
+    <div id="ovBody"></div>
+    <div class="actions" id="ovActions"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+/* ====== CONFIGURACIÓN ======
+   Correo que recibe las cartas.
+   La PRIMERA vez que alguien envíe una carta, FormSubmit manda un correo de activación
+   a este buzón (revisa también Spam). Hay que abrirlo y dar clic en "Activate Form". */
+const FORM_ID = "lrodriguezcastilla4@gmail.com"; // correo destino (FormSubmit)
+const COPIA_A = ""; // opcional: otro correo en copia; varios separados por coma
+const ASUNTO = "Carta de Navidad (Cartagena)";
+/* ============================ */
+
+const IDEAS = ["Juguete","Ropa o zapatos","Libro","Tecnología","Bicicleta o patineta","Instrumento musical","Implementos deportivos","Un paseo a la playa","Útiles escolares","¡Sorpréndanme!"];
+const $ = id => document.getElementById(id);
+let wishes = []; // {name, top}
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+
+/* ===== Papá Noel habla ===== */
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const pick = a => a[Math.floor(Math.random()*a.length)];
+let toastT;
+function santaDice(txt, ms=4500){
+  const t=$("toast"); $("toastTxt").textContent = txt;
+  if(!t.querySelector("svg")){ const c=$("santa").cloneNode(true); c.removeAttribute("id"); c.removeAttribute("tabindex"); c.removeAttribute("role"); c.setAttribute("aria-hidden","true"); c.style.animation="none"; t.appendChild(c); }
+  t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"), ms);
+}
+
+/* Regalos caros */
+const LUJO = [
+  {k:["carro","auto","automovil","camioneta","tesla","moto","motocicleta","lamborghini","ferrari"], m:"La chiva no tiene cupo para un carro… ¡ala, mi hermano!"},
+  {k:["casa","apartamento","apto","finca","mansion","castillo"], m:"¿Una casa? ¡Eso no cabe en la chiva ni en el Centro Amurallado!"},
+  {k:["viaje","crucero","disney","europa","paris","japon","vacaciones"], m:"¿Un viaje? ¿Y quién se queda cuidando la chiva?"},
+  {k:["iphone","ipad","macbook","mac","airpods","apple watch","celular","telefono","smartphone","samsung"], m:"Uy, eso cuesta más que todas las cocadas del Portal de los Dulces."},
+  {k:["playstation","ps5","ps4","xbox","nintendo","switch","pc gamer","computador","portatil","laptop","tablet","televisor","tv","smart tv","drone","dron","camara"], m:"Los elfos tendrían que trabajar horas extra para armar eso."},
+  {k:["rolex","diamante","diamantes","oro","lingote","joyas","yate","avion","helicoptero","caballo","piscina","millon","millones","dolares","bitcoin"], m:"¡Jo, jo… jo! Eso ya es nivel jeque árabe."}
+];
+function esLujo(name){
+  const n=" "+norm(name).replace(/[^a-z0-9 ]/g," ")+" ";
+  for(const g of LUJO) for(const k of g.k) if(n.includes(" "+k+" ")) return g.m;
+  return null;
+}
+function pedirConfirmacion(name, msg){
+  const mini=$("santa").cloneNode(true); mini.removeAttribute("id"); mini.setAttribute("class","santa-mini"); mini.removeAttribute("tabindex"); mini.removeAttribute("role"); mini.setAttribute("aria-hidden","true");
+  abrir("Uy… ¿estás seguro?", `<p><b>${esc(name)}</b>… ${esc(msg)}</p><p>Recuerda que Papá Noel no es millonario. ¿Lo dejamos en la carta igual?</p>`,
+    [{t:"Sí, lo quiero igual", main:true, fn:()=>{ cerrar(); agregar(name,true); santaDice(pick(["Bueno, lo anoto… pero no prometo nada.","Anotado con letra pequeñita.","Le voy a preguntar a la Señora Noel si nos alcanza."])); }},
+     {t:"Mejor pido otra cosa", fn:()=>{ cerrar(); $("nuevo").focus(); santaDice(pick(["¡Sabia decisión! Los elfos te lo agradecen.","¡Eso! Mi billetera respira tranquila."])); }}]);
+  $("ovBody").prepend(mini);
+}
+
+/* Reacciones */
+let ultimoNombre="";
+function reaccionNombre(){
+  const n=$("nombre").value.trim().split(/\s+/)[0];
+  if(!n || n===ultimoNombre) return; ultimoNombre=n;
+  santaDice(pick([`¡Ala, ${n}! Ya te encontré en mi lista.`,`¡${n}! Qué bonito nombre. Los elfos ya lo están escribiendo.`,`Hola, ${n}. ¡Hasta las palenqueras te mandan saludos!`]));
+}
+function reaccionRegalo(name, lujo){
+  if(lujo) return;
+  const c=wishes.length, n=norm(name);
+  if(n.includes("sorprend")) return santaDice("¡Me encantan las sorpresas! Déjamelo a mí.");
+  if(c===1) return santaDice(pick(["¡Anotado! Buena elección.","¡Excelente! Los elfos ya están buscando eso.","¡Uh, me gusta!"]));
+  if(c===4) return santaDice("Vas a necesitar que traiga una chiva más grande.");
+  if(c===6) return santaDice("Con este calor la chiva ya está sudando… ¿no será mucho?");
+  if(c>=8) return santaDice("¡Ya no me cabe nada más en el costal!");
+}
+function reaccionPorque(){
+  const t=norm($("porque").value.trim()); if(!t) return;
+  if(/^porque si\b|^por que si\b|^porque quiero\b/.test(t)) return santaDice("“Porque sí” no convence ni al conductor de la chiva. ¡Cuéntame más!");
+  if(t.length<18) return santaDice("¿Solo eso? Convénceme un poquito más.");
+  if(t.length>120) return santaDice("¡Qué buenas razones! Los elfos están conmovidos.");
+  santaDice("Mmm… buenos argumentos. Lo voy a tener en cuenta.");
+}
+function reaccionBien(){
+  if($("bien").checked){
+    santaDice("Déjame revisar mi lista…", 1800);
+    setTimeout(()=>{ if($("bien").checked) santaDice(Math.random()<.25 ? "Hay un día de marzo que no me cuadra… pero te lo dejo pasar." : "Verificado: ¡sí te portaste bien!"); }, 1900);
+  } else santaDice("¿Seguro? Todavía estás a tiempo de portarte bien.");
+}
+const CHISTES=["¿Por qué Papá Noel no usa Waze en Cartagena? Porque la chiva ya se sabe todas las calles del Centro.","Me dijeron que en Cartagena hace calor en diciembre… ¡y yo con este abrigo rojo! Eche.","Los elfos pidieron vacaciones… en las Islas del Rosario. ¡Jo, jo, no!","Mi dieta empieza el 26 de diciembre. Después del arroz con coco y la cazuela de mariscos.","Tengo 1.700 años y todavía no aprendo a regatear con las vendedoras de la playa.","Toca otra vez y te cuento otro."];
+let chiste=0;
+
+/* Medidor */
+function medidor(){
+  const d=data(); let p=0;
+  if(d.nombre) p+=20; if(wishes.length) p+=25;
+  p+=Math.min(25, Math.round(d.porque.length/40*25));
+  if(d.bien) p+=15; if(d.mensaje) p+=15;
+  $("meterBar").style.width=p+"%";
+  $("meterTxt").textContent = p<30?"Modo Grinch": p<70?"Calentando motores": p<100?"¡Muy navideño!":"¡Al máximo!";
+}
+
+/* Celebración */
+function celebrar(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols=["#c0263b","#e3b04b","#fbf6ea","#4fae7b","#3b82c4"];
+  for(let i=0;i<70;i++){ const c=document.createElement("i"); c.className="confeti";
+    c.style.left=Math.random()*100+"vw"; c.style.background=pick(cols);
+    c.style.animationDuration=(1.8+Math.random()*1.8)+"s"; c.style.animationDelay=(Math.random()*.5)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),4500); }
+  const sl=document.querySelector(".sleigh"); if(sl){ sl.classList.remove("rush"); void sl.offsetWidth; sl.classList.add("rush"); setTimeout(()=>sl.classList.remove("rush"),2300); window.scrollTo({top:0,behavior:"smooth"}); }
+}
+
+function renderChips(){
+  const names = wishes.map(w=>w.name.toLowerCase());
+  $("chips").innerHTML = IDEAS.map(i=>`<button type="button" class="chip" aria-pressed="${names.includes(i.toLowerCase())}" data-i="${esc(i)}">${esc(i)}</button>`).join("");
+}
+function addWish(name){
+  name = name.trim(); if(!name) return;
+  if(wishes.some(w=>w.name.toLowerCase()===name.toLowerCase())){ santaDice("Ese ya lo tengo anotado."); return; }
+  const m = esLujo(name);
+  if(m) return pedirConfirmacion(name, m);
+  agregar(name,false);
+}
+function agregar(name, lujo){
+  wishes.push({name, top: wishes.length===0, lujo});
+  render(); reaccionRegalo(name, lujo);
+}
+function removeWish(i){
+  const wasTop = wishes[i].top; wishes.splice(i,1);
+  if(wasTop && wishes.length) wishes[0].top = true;
+  render();
+}
+function setTop(i){ wishes.forEach((w,k)=>w.top = k===i); render(); }
+
+function renderWishes(){
+  $("empty").style.display = wishes.length ? "none" : "block";
+  const sorted = wishes.map((w,i)=>({...w,i}));
+  $("wishes").innerHTML = sorted.map(w=>`
+    <li class="wish ${w.top?"top":""}">
+      <button type="button" class="star" data-top="${w.i}" aria-label="Marcar ${esc(w.name)} como el que más quiero" title="El que más quiero">${w.top?"★":"☆"}</button>
+      <span class="name">${esc(w.name)}<span class="tag ${w.lujo?"lujo":""}">${w.top?"El que más quiero":"También me gustaría"}${w.lujo?" · regalo de lujo":""}</span></span>
+      <button type="button" class="del" data-del="${w.i}" aria-label="Quitar ${esc(w.name)}">✕</button>
+    </li>`).join("");
+}
+
+function data(){
+  return {
+    nombre:$("nombre").value.trim(),
+    correo:$("correo").value.trim(), porque:$("porque").value.trim(), bien:$("bien").checked,
+    mensaje:$("mensaje").value.trim(),
+    principal:(wishes.find(w=>w.top)||{}).name||"",
+    otros:wishes.filter(w=>!w.top).map(w=>w.name),
+    lujo:wishes.filter(w=>w.lujo).map(w=>w.name)
+  };
+}
+function fecha(){ return new Date().toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"}); }
+
+function renderLetter(){
+  const d = data(); const ph = (t)=>`<span class="muted">${t}</span>`;
+  let h = `<p class="date">${fecha()}</p>`;
+  h += `<p class="greet">Querido Papá Noel:</p>`;
+  h += `<p>Mi nombre es ${d.nombre?esc(d.nombre):ph("(tu nombre)")}.</p>`;
+  if(d.bien) h += `<p>Este año me porté muy bien.</p>`;
+  h += `<p>Lo que más quiero es ${d.principal?`<b>${esc(d.principal)}</b>`:ph("(elige un regalo)")}.</p>`;
+  if(d.otros.length){ h += `<p>Pero también me gustaría:</p><ul>${d.otros.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>`; }
+  h += `<p>Lo quiero porque ${d.porque?esc(d.porque):ph("(cuéntanos por qué)")}</p>`;
+  if(d.mensaje) h += `<p>${esc(d.mensaje)}</p>`;
+  h += `<p class="sign">Con cariño,<br>${d.nombre?esc(d.nombre):ph("(tu nombre)")}</p>`;
+  $("cartaBody").innerHTML = h;
+}
+function render(){ renderChips(); renderWishes(); renderLetter(); medidor(); }
+
+function textoCarta(d){
+  const L = [];
+  L.push(`CARTA DE NAVIDAD — ${fecha()}`);
+  L.push("");
+  L.push(`Nombre: ${d.nombre}`);
+  if(d.correo) L.push(`Correo: ${d.correo}`);
+  L.push(`Se portó bien: ${d.bien?"Sí":"No marcó"}`);
+  L.push("");
+  L.push(`★ Regalo principal: ${d.principal}`);
+  if(d.otros.length) L.push(`También le gustaría: ${d.otros.join(", ")}`);
+  if(d.lujo.length) L.push(`Regalos de lujo (confirmó): ${d.lujo.join(", ")}`);
+  L.push("");
+  L.push(`¿Por qué lo quiere?`);
+  L.push(d.porque);
+  if(d.mensaje){ L.push(""); L.push(`Mensaje adicional:`); L.push(d.mensaje); }
+  L.push("");
+  L.push("— ¿Se puede dar? [ ] Sí  [ ] Otra opción  [ ] No");
+  return L.join("\n");
+}
+
+function validar(d){
+  if(!d.nombre) return ["Escribe tu nombre para firmar la carta.","nombre"];
+  if(!wishes.length) return ["Agrega al menos un regalo.","nuevo"];
+  if(!d.porque) return ["Cuéntanos por qué quieres tu regalo.","porque"];
+  if(d.correo && !/^\S+@\S+\.\S+$/.test(d.correo)) return ["Revisa el correo: parece incompleto.","correo"];
+  return null;
+}
+
+function abrir(titulo, html, acciones){
+  $("ovT").textContent = titulo; $("ovBody").innerHTML = html; $("ovActions").innerHTML = "";
+  acciones.forEach(a=>{ const el = document.createElement(a.href?"a":"button");
+    el.className = "btn "+(a.main?"btn-main":"btn-ghost"); el.textContent = a.t;
+    if(a.href){ el.href = a.href; el.target = "_blank"; el.rel="noopener"; el.style.textDecoration="none"; }
+    else { el.type="button"; el.onclick = a.fn; }
+    $("ovActions").appendChild(el); });
+  $("ov").classList.add("open");
+}
+function cerrar(){ $("ov").classList.remove("open"); }
+
+
+/* Foto de la carta (PNG) */
+async function fotoCarta(){
+  if(typeof html2canvas!=="function") return null;
+  try{ await document.fonts.ready; }catch(_){}
+  const c = await html2canvas($("carta"),{scale:2,backgroundColor:"#fbf6ea",logging:false,useCORS:true,
+    onclone:doc=>{ const a=doc.getElementById("carta"); a.style.borderRadius="0"; a.style.boxShadow="none";
+      const f=doc.createElement("div"); f.style.cssText="position:absolute;top:0;left:0;right:0;height:10px;display:flex";
+      ["#c0263b","#fbf6ea","#2f6b4f","#fbf6ea","#c0263b","#fbf6ea","#2f6b4f","#fbf6ea","#c0263b","#fbf6ea","#2f6b4f"].forEach(c=>{const i=doc.createElement("i");i.style.cssText="flex:1;background:"+c;f.appendChild(i);});
+      a.appendChild(f); }});
+  return await new Promise(res=>c.toBlob(res,"image/png"));
+}
+async function enviar(e){
+  e.preventDefault();
+  const d = data(); const v = validar(d);
+  if(v){ $("err").textContent = v[0]; $(v[1]).focus(); return; }
+  $("err").textContent = "";
+  const btn = $("enviar"); btn.disabled = true; btn.textContent = "Enviando…";
+  const asunto = `${ASUNTO} — ${d.nombre}`;
+  const cuerpo = textoCarta(d);
+  let ok = false, motivo = "";
+  const campos = {
+    _subject:asunto, _template:"table", _captcha:"false", ...(COPIA_A?{_cc:COPIA_A}:{}), ...(d.correo?{_replyto:d.correo}:{}),
+    "Nombre":d.nombre, "Correo":d.correo||"-",
+    "Regalo principal":d.principal, "También le gustaría":d.otros.join(", ")||"-",
+    "Por qué lo quiere":d.porque, "Regalos de lujo (confirmó que sí los quiere)":d.lujo.join(", ")||"-",
+    "Se portó bien":d.bien?"Sí":"No marcó", "Mensaje":d.mensaje||"-"
+  };
+  const URL_ENVIO = `https://formsubmit.co/ajax/${FORM_ID}`;
+  const exito = async r => { const j = await r.json().catch(()=>({})); motivo = j.message || (r.ok?"":"HTTP "+r.status); return r.ok && (j.success===true || j.success==="true"); };
+  // 1) Con la imagen de la carta adjunta
+  try{
+    const png = await fotoCarta();
+    if(png){
+      const fd = new FormData();
+      Object.entries(campos).forEach(([k,v])=>fd.append(k,v));
+      fd.append("attachment", png, `carta-${d.nombre.replace(/[^\wáéíóúñü ]/gi,"").trim().replace(/\s+/g,"-")||"navidad"}.png`);
+      ok = await exito(await fetch(URL_ENVIO,{method:"POST",headers:{"Accept":"application/json"},body:fd}));
+    }
+  }catch(_){ ok = false; }
+  // 2) Respaldo: sin imagen
+  if(!ok){
+    try{
+      ok = await exito(await fetch(URL_ENVIO,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(campos)}));
+    }catch(err){ ok = false; motivo = "Sin conexión con el servicio de envío (puede ser un bloqueador de anuncios o falta de internet)."; }
+  }
+  btn.disabled = false; btn.textContent = "Enviar mi carta ✉";
+
+  if(ok){
+    celebrar();
+    abrir("¡Carta enviada!", `<p>Gracias, ${esc(d.nombre)}. Tu carta ya va en la chiva rumbo al Polo Norte, con parada en la Torre del Reloj. La vamos a leer con mucho cariño y te contaremos pronto.</p>`,
+      [{t:"Escribir otra carta", main:true, fn:()=>{ cerrar(); reset(); }}]);
+  } else {
+    abrir("No se pudo enviar", `<p>Tu carta no alcanzó a salir. Revisa tu conexión a internet y vuelve a intentarlo. Si tienes un bloqueador de anuncios, desactívalo para esta página.</p><p>También puedes copiar la carta y enviársela por WhatsApp a quien te compartió este enlace.</p>${motivo?`<p style="font-size:.8rem;color:#7a6b62;margin-top:6px">Detalle: ${esc(motivo)}</p>`:""}`,
+      [{t:"Intentar de nuevo", main:true, fn:()=>{ cerrar(); $("f").requestSubmit(); }},
+       {t:"Copiar carta", fn:async(ev)=>{ try{ await navigator.clipboard.writeText(`${asunto}\n\n${cuerpo}`); ev.target.textContent="¡Copiada!"; }catch(_){ ev.target.textContent="No se pudo copiar"; } }},
+       {t:"Volver", fn:cerrar}]);
+  }
+}
+function reset(){ $("f").reset(); wishes = []; render(); window.scrollTo({top:0}); }
+
+/* Eventos */
+$("chips").addEventListener("click", e=>{ const b=e.target.closest(".chip"); if(!b) return;
+  const n=b.dataset.i; const i=wishes.findIndex(w=>w.name.toLowerCase()===n.toLowerCase());
+  i>=0 ? removeWish(i) : addWish(n); });
+$("agregar").addEventListener("click", ()=>{ addWish($("nuevo").value); $("nuevo").value=""; $("nuevo").focus(); });
+$("nuevo").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("agregar").click(); } });
+$("wishes").addEventListener("click", e=>{ const t=e.target.closest("[data-top]"), d=e.target.closest("[data-del]");
+  if(t) setTop(+t.dataset.top); if(d) removeWish(+d.dataset.del); });
+["nombre","porque","mensaje","bien"].forEach(id=>$(id).addEventListener("input",()=>{renderLetter();medidor();}));
+$("nombre").addEventListener("change",reaccionNombre);
+$("porque").addEventListener("change",reaccionPorque);
+$("bien").addEventListener("change",reaccionBien);
+function tocarSanta(){ santaDice(CHISTES[chiste++ % CHISTES.length], 5500); }
+$("santa").addEventListener("click",tocarSanta);
+$("santa").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tocarSanta(); }});
+$("reno").addEventListener("click",()=>{ const r=$("reno"); r.classList.remove("jump"); void r.getBoundingClientRect(); r.classList.add("jump"); santaDice(pick(["¡Cuidado! Se caen los cocos.","La palmera dice que tu carta le gusta.","Aquí a la sombra se está fresquito, ¿no?"])); });
+setTimeout(()=>santaDice("¡Jo, jo, jo! Bienvenido a Cartagena. Escribe tu nombre y cuéntame qué quieres. Tócame si quieres un chiste.", 6000), 1200);
+$("f").addEventListener("submit", enviar);
+$("ov").addEventListener("click", e=>{ if(e.target===$("ov")) cerrar(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") cerrar(); });
+render();
+
+/* Nieve */
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c=$("snow"), x=c.getContext("2d"); let W,H,F=[];
+  function size(){ W=c.width=innerWidth; H=c.height=innerHeight;
+    F=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,s:Math.random()*.6+.25,d:Math.random()*Math.PI*2})); }
+  function tick(){ x.clearRect(0,0,W,H); x.fillStyle="rgba(255,214,102,.8)";
+    for(const f of F){ f.y-=f.s; f.d+=.01; f.x+=Math.sin(f.d)*.3; if(f.y<-4){f.y=H+4;f.x=Math.random()*W;}
+      x.beginPath(); x.arc(f.x,f.y,f.r,0,Math.PI*2); x.fill(); }
+    requestAnimationFrame(tick); }
+  addEventListener("resize",size); size(); tick();
+})();
+</script>
+</body>
+</html>
