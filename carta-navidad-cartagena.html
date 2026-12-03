@@ -147,6 +147,12 @@ header{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
 @keyframes rush{from{transform:translate(-110%,30px)}to{transform:translate(260%,-40px)}}
 .dialog .santa-mini{width:64px;justify-self:start}
 @media (prefers-reduced-motion:reduce){#snow{display:none}.toast{transition:none}.confeti{display:none}}
+body.ver form,body.ver .letter-note,body.ver .gifts{display:none}
+body.ver .grid{grid-template-columns:1fr;max-width:560px;margin:0 auto;width:100%}
+body.ver .letter-col{position:static}
+#verAcc{display:none;gap:10px;flex-wrap:wrap;margin-top:16px}
+body.ver #verAcc{display:flex}
+#verAcc a.btn{text-decoration:none;display:inline-block}
 </style>
 </head>
 <body>
@@ -265,6 +271,7 @@ header{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
 </svg>
       </div>
       <p class="letter-note">Así se verá tu carta. Se actualiza mientras escribes.</p>
+      <div id="verAcc"><button type="button" class="btn btn-main" id="bajar">Descargar imagen de la carta</button><a class="btn btn-ghost" id="propia" href="#">Escribir mi propia carta</a></div>
     </div>
   </div>
 </div>
@@ -434,9 +441,10 @@ function data(){
 }
 function fecha(){ return new Date().toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"}); }
 
-function renderLetter(){
-  const d = data(); const ph = (t)=>`<span class="muted">${t}</span>`;
-  let h = `<p class="date">${fecha()}</p>`;
+function renderLetter(){ renderLetterFrom(data(), fecha()); }
+function renderLetterFrom(d, fch){
+  const ph = (t)=>`<span class="muted">${t}</span>`;
+  let h = `<p class="date">${esc(fch)}</p>`;
   h += `<p class="greet">Querido Papá Noel:</p>`;
   h += `<p>Mi nombre es ${d.nombre?esc(d.nombre):ph("(tu nombre)")}.</p>`;
   if(d.bien) h += `<p>Este año me porté muy bien.</p>`;
@@ -467,6 +475,13 @@ function textoCarta(d){
   L.push("");
   L.push("— ¿Se puede dar? [ ] Sí  [ ] Otra opción  [ ] No");
   return L.join("\n");
+}
+
+function b64e(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function b64d(t){ t=t.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="="; return JSON.parse(decodeURIComponent(escape(atob(t)))); }
+function linkCarta(d){
+  const u = location.origin + location.pathname;
+  return u + "?ver=" + b64e({n:d.nombre,p:d.principal,o:d.otros,r:d.porque,b:d.bien?1:0,m:d.mensaje,f:fecha()});
 }
 
 function validar(d){
@@ -518,22 +533,10 @@ async function enviar(e){
   };
   const URL_ENVIO = `https://formsubmit.co/ajax/${FORM_ID}`;
   const exito = async r => { const j = await r.json().catch(()=>({})); motivo = j.message || (r.ok?"":"HTTP "+r.status); return r.ok && (j.success===true || j.success==="true"); };
-  // 1) Con la imagen de la carta adjunta
+  campos["Ver la carta (con imagen)"] = linkCarta(d);
   try{
-    const png = await fotoCarta();
-    if(png){
-      const fd = new FormData();
-      Object.entries(campos).forEach(([k,v])=>fd.append(k,v));
-      fd.append("attachment", png, `carta-${d.nombre.replace(/[^\wáéíóúñü ]/gi,"").trim().replace(/\s+/g,"-")||"navidad"}.png`);
-      ok = await exito(await fetch(URL_ENVIO,{method:"POST",headers:{"Accept":"application/json"},body:fd}));
-    }
-  }catch(_){ ok = false; }
-  // 2) Respaldo: sin imagen
-  if(!ok){
-    try{
-      ok = await exito(await fetch(URL_ENVIO,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(campos)}));
-    }catch(err){ ok = false; motivo = "Sin conexión con el servicio de envío (puede ser un bloqueador de anuncios o falta de internet)."; }
-  }
+    ok = await exito(await fetch(URL_ENVIO,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(campos)}));
+  }catch(err){ ok = false; motivo = "Sin conexión con el servicio de envío (puede ser un bloqueador de anuncios o falta de internet)."; }
   btn.disabled = false; btn.textContent = "Enviar mi carta ✉";
 
   if(ok){
@@ -565,11 +568,28 @@ function tocarSanta(){ santaDice(CHISTES[chiste++ % CHISTES.length], 5500); }
 $("santa").addEventListener("click",tocarSanta);
 $("santa").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tocarSanta(); }});
 $("reno").addEventListener("click",()=>{ const r=$("reno"); r.classList.remove("jump"); void r.getBoundingClientRect(); r.classList.add("jump"); santaDice(pick(["¡Cuidado! Se caen los cocos.","La palmera dice que tu carta le gusta.","Aquí a la sombra se está fresquito, ¿no?"])); });
-setTimeout(()=>santaDice("¡Jo, jo, jo! Bienvenido a Cartagena. Escribe tu nombre y cuéntame qué quieres. Tócame si quieres un chiste.", 6000), 1200);
+setTimeout(()=>{ if(!document.body.classList.contains("ver")) santaDice("¡Jo, jo, jo! Bienvenido a Cartagena. Escribe tu nombre y cuéntame qué quieres. Tócame si quieres un chiste.", 6000); }, 1200);
 $("f").addEventListener("submit", enviar);
 $("ov").addEventListener("click", e=>{ if(e.target===$("ov")) cerrar(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") cerrar(); });
 render();
+
+/* Modo "ver carta": se abre desde el enlace del correo */
+(function(){
+  const q = new URLSearchParams(location.search).get("ver"); if(!q) return;
+  let c; try{ c = b64d(q); }catch(_){ return; }
+  document.body.classList.add("ver");
+  document.querySelector("header h1").innerHTML = "Carta de <span>"+esc(c.n||"Navidad")+"</span>";
+  document.querySelector("header p").textContent = "Una carta que viajó en chiva desde Cartagena hasta el Polo Norte.";
+  const d = {nombre:c.n||"",principal:c.p||"",otros:c.o||[],porque:c.r||"",bien:!!c.b,mensaje:c.m||""};
+  renderLetterFrom(d, c.f||fecha());
+  $("propia").href = location.pathname;
+  $("bajar").onclick = async ev => { const b=ev.target; b.disabled=true; b.textContent="Preparando imagen…";
+    try{ const png = await fotoCarta(); const a=document.createElement("a"); a.href=URL.createObjectURL(png);
+      a.download = "carta-"+((c.n||"navidad").replace(/[^\wáéíóúñü ]/gi,"").trim().replace(/\s+/g,"-")||"navidad")+".png"; document.body.appendChild(a); a.click(); a.remove(); b.textContent="Descargar imagen de la carta"; }
+    catch(_){ b.textContent="No se pudo; toma una captura de pantalla"; }
+    b.disabled=false; };
+})();
 
 /* Nieve */
 (function(){
